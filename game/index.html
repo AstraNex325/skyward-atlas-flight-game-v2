@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyward Atlas II — 9 modes · 18 campaign missions · 8 biomes · 7 aircraft · 24 achievements</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a1622;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #eaf6ff; }
+  #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .overlay { position: absolute; inset: 0; overflow-y: auto; padding: 26px 34px 40px;
+    background: linear-gradient(180deg, rgba(6,16,28,0.55), rgba(6,16,28,0.30) 42%, rgba(6,16,28,0.72)); }
+  .hidden { display: none !important; }
+  h1.logo { font-size: 58px; font-weight: 900; letter-spacing: 1px; line-height: 1;
+    background: linear-gradient(92deg, #fff7dd, #ffd23e 45%, #ff8a3c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(0,0,0,0.55)); }
+  .tagline { margin-top: 8px; font-size: 19px; font-weight: 800; color: #bfe9ff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.7); }
+  .subline { margin-top: 5px; font-size: 14.5px; color: rgba(220,242,255,0.88); max-width: 880px;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+  .statsbar { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat-chip { background: rgba(8,22,36,0.72); border: 1px solid rgba(125,240,255,0.45);
+    border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 700; }
+  .stat-chip b { color: #ffd23e; }
+  h2.section { margin: 24px 0 10px; font-size: 15px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: #7df0ff; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 12px; }
+  .card { text-align: left; cursor: pointer; border-radius: 14px; padding: 14px 16px;
+    background: linear-gradient(160deg, rgba(14,34,54,0.88), rgba(10,24,40,0.82));
+    border: 1.5px solid rgba(125,240,255,0.35); color: #eaf6ff; font: inherit;
+    transition: transform 0.08s ease, border-color 0.08s ease; }
+  .card:hover, .card:focus-visible { border-color: #ffd23e; transform: translateY(-2px); outline: none; }
+  .card .icon { font-size: 26px; color: #ffd23e; }
+  .card h3 { font-size: 19px; margin: 3px 0 2px; }
+  .card .goal { font-size: 13px; font-weight: 800; color: #7df0ff; }
+  .card p { font-size: 13px; line-height: 1.45; color: rgba(220,242,255,0.85); margin-top: 5px; }
+  .card .meta { font-size: 12px; margin-top: 7px; color: rgba(255,210,62,0.9); font-weight: 700; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { cursor: pointer; border-radius: 999px; padding: 7px 15px; font: inherit; font-size: 13.5px;
+    font-weight: 700; background: rgba(10,26,42,0.8); color: #dff4ff;
+    border: 1.5px solid rgba(125,240,255,0.35); }
+  .chip:hover { border-color: #ffd23e; }
+  .chip.selected { background: #ffd23e; color: #14202e; border-color: #ffd23e; }
+  .aircraft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 10px; }
+  .aircraft-card { cursor: pointer; text-align: left; border-radius: 12px; padding: 11px 14px;
+    background: rgba(10,26,42,0.82); border: 1.5px solid rgba(125,240,255,0.3); color: #eaf6ff; font: inherit; }
+  .aircraft-card:hover { border-color: #ffd23e; }
+  .aircraft-card.selected { border-color: #ffd23e; background: rgba(66,50,10,0.85); }
+  .aircraft-card h4 { font-size: 15.5px; }
+  .aircraft-card .kind { font-size: 11.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #7df0ff; }
+  .aircraft-card p { font-size: 12.5px; color: rgba(220,242,255,0.82); margin-top: 4px; line-height: 1.4; }
+  .swatch { display: inline-block; width: 26px; height: 12px; border-radius: 4px; margin-right: 6px;
+    vertical-align: -1px; border: 1px solid rgba(255,255,255,0.4); }
+  .missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 10px; }
+  .mission { text-align: left; cursor: pointer; border-radius: 12px; padding: 12px 15px; font: inherit;
+    background: rgba(10,26,42,0.85); border: 1.5px solid rgba(125,240,255,0.3); color: #eaf6ff; }
+  .mission:hover:not(:disabled) { border-color: #ffd23e; }
+  .mission:disabled { opacity: 0.45; cursor: default; }
+  .mission h4 { font-size: 15.5px; }
+  .mission .stars { color: #ffd23e; font-size: 15px; letter-spacing: 2px; }
+  .mission p { font-size: 12.5px; color: rgba(220,242,255,0.82); margin-top: 3px; line-height: 1.4; }
+  .mission .meta { font-size: 12px; color: #7df0ff; font-weight: 700; margin-top: 5px; }
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 8px; }
+  .ach { border-radius: 10px; padding: 9px 12px; background: rgba(10,26,42,0.78);
+    border: 1px solid rgba(125,240,255,0.25); font-size: 13px; }
+  .ach.unlocked { border-color: #ffd23e; background: rgba(66,50,10,0.8); }
+  .ach b { display: block; font-size: 13.5px; }
+  .ach span { color: rgba(220,242,255,0.78); font-size: 12px; }
+  .panel { max-width: 760px; margin: 4vh auto; border-radius: 18px; padding: 30px 36px;
+    background: linear-gradient(165deg, rgba(14,34,54,0.94), rgba(8,20,34,0.94));
+    border: 1.5px solid rgba(125,240,255,0.45); box-shadow: 0 18px 60px rgba(0,0,0,0.55); }
+  .panel h2 { font-size: 34px; font-weight: 900; color: #ffd23e; }
+  .panel .big-score { font-size: 54px; font-weight: 900; margin: 8px 0; }
+  .panel .stars { font-size: 40px; color: #ffd23e; letter-spacing: 8px; }
+  .panel ul { margin: 12px 0 12px 20px; line-height: 1.65; font-size: 15.5px; }
+  .panel table { border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  .panel td { padding: 4px 18px 4px 0; }
+  .panel td:first-child { font-weight: 800; color: #7df0ff; white-space: nowrap; }
+  .btn-row { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+  .btn { cursor: pointer; border: none; border-radius: 11px; padding: 13px 26px; font: inherit;
+    font-size: 16px; font-weight: 900; background: #ffd23e; color: #14202e; }
+  .btn:hover { background: #ffe07a; }
+  .btn.ghost { background: rgba(125,240,255,0.16); color: #dff4ff;
+    border: 1.5px solid rgba(125,240,255,0.5); }
+  .toast { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+    background: rgba(66,50,10,0.94); border: 1.5px solid #ffd23e; color: #fff3cf;
+    border-radius: 12px; padding: 12px 22px; font-weight: 800; font-size: 16px;
+    opacity: 0; transition: opacity 0.25s ease; pointer-events: none; z-index: 30; }
+  .toast.show { opacity: 1; }
+  .footer-note { margin-top: 26px; font-size: 13px; color: rgba(220,242,255,0.75); }
+  kbd { background: rgba(125,240,255,0.18); border: 1px solid rgba(125,240,255,0.45);
+    border-radius: 5px; padding: 1px 7px; font-family: inherit; font-weight: 700; }
+</style>
+</head>
+<body>
+<canvas id="game-canvas" width="1280" height="800"></canvas>
+
+<div id="menu" class="overlay">
+  <h1 class="logo">SKYWARD ATLAS II</h1>
+  <div class="tagline" id="menu-tagline"></div>
+  <p class="subline">A complete flight game in one page: chase and cockpit views over recognisable
+    terrain, instruments lit, rings, runways, rooftops and a moving carrier ahead.
+    Pick a mode, an aircraft and a sky — every flight starts airborne, aimed at its first objective.</p>
+  <div class="statsbar" id="statsbar"></div>
+
+  <h2 class="section">Modes — pick one to fly</h2>
+  <div class="cards" id="mode-cards"></div>
+
+  <h2 class="section">Aircraft — 7 in the hangar</h2>
+  <div class="aircraft-grid" id="aircraft-cards"></div>
+
+  <h2 class="section">Biome — 8 skies (Free Flight and practice)</h2>
+  <div class="chips" id="biome-chips"></div>
+
+  <h2 class="section">Campaign — 18 missions</h2>
+  <div class="missions" id="mission-list"></div>
+
+  <h2 class="section">Achievements — 24 to earn</h2>
+  <div class="ach-grid" id="ach-list"></div>
+
+  <p class="footer-note">Controls: <kbd>←→↑↓</kbd>/<kbd>WASD</kbd> fly · <kbd>Shift</kbd>/<kbd>Ctrl</kbd> throttle ·
+    <kbd>G</kbd> gear · <kbd>F</kbd> flaps · <kbd>B</kbd> brake · <kbd>Space</kbd> drop / hoist / smoke ·
+    <kbd>C</kbd> camera · <kbd>R</kbd> restart · <kbd>P</kbd> pause · <kbd>H</kbd> help · <kbd>M</kbd> mute.
+    Progress saves in your browser. No network, no downloads — just flying.</p>
+</div>
+
+<div id="briefing" class="overlay hidden">
+  <div class="panel" id="briefing-panel"></div>
+</div>
+
+<div id="results" class="overlay hidden">
+  <div class="panel" id="results-panel"></div>
+</div>
+
+<div id="help" class="overlay hidden">
+  <div class="panel" id="help-panel"></div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="panel">
+    <h2>Paused</h2>
+    <p style="margin-top:8px">The sky will wait. Resume, restart the run, or head back to the hangar.</p>
+    <div class="btn-row">
+      <button class="btn" id="pause-resume">Resume (P)</button>
+      <button class="btn ghost" id="pause-restart">Restart (R)</button>
+      <button class="btn ghost" id="pause-menu">Hangar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
