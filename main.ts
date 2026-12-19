@@ -21,6 +21,10 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// Skyward Atlas II entrypoint note: the shipped game lives in game/ and its
+// four staged screenshots in screenshots/; this file only packs the dossier.
+const entryName = 'Skyward Atlas II';
+void entryName;
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
