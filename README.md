@@ -1,8 +1,8 @@
 # Skyward Atlas II — 9 modes · 18 campaign missions · 8 biomes · 7 aircraft · 24 achievements
 
-[![make.fun competition](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/c/best-flight-game-20261219-1200)
-[![repository](https://img.shields.io/badge/github-AstraNex325%2Fskyward--atlas--flight--game--v2-blue)](https://github.com/AstraNex325/skyward-atlas-flight-game-v2)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/AstraNex325/skyward-atlas-flight-game-v2/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/AstraNex325/skyward-atlas-flight-game-v2/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
 Skyward Atlas II is a complete flight game in one static page: **9 modes**,
 **18 campaign missions** with 3-star grading and unlock progression,
